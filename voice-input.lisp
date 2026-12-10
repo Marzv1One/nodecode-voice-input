@@ -84,9 +84,11 @@ Keep the take in *last-take* for retry."
 
 (defun %status ()
   "Recording state plus the effective settings (this one works already)."
-  (format nil "~:[Idle~;Recording ~Ds~]~%endpoint: ~A~%model: ~A~%device: ~A~%api key: ~:[missing~;set~]"
-          *recording*
-          (and *recording* (- (get-universal-time) (getf *recording* :started)))
+  (format nil "~A~%endpoint: ~A~%model: ~A~%device: ~A~%api key: ~:[missing~;set~]"
+          (if *recording*
+              (format nil "Recording ~Ds"
+                      (- (get-universal-time) (getf *recording* :started)))
+              "Idle")
           (%endpoint) (setting :model) (setting :device)
           (and (%api-key) t)))
 
