@@ -327,17 +327,17 @@ Returns (values TEXT NIL) on success, (values NIL ERROR) on failure."
                         :output :string :error-output :string
                         :ignore-error-status t :external-format :utf-8)
     (declare (ignore out))
-    (let* ((lines (mapcar (lambda (l) (string-right-trim '(#\Return) l))
-                          (uiop:split-string (or err "") :separator '(#\Newline))))
-           (n (length lines))
+    (let* ((dlines (mapcar (lambda (l) (string-right-trim '(#\Return) l))
+                           (uiop:split-string (or err "") :separator '(#\Newline))))
+           (n (length dlines))
            (devices '()))
       (loop for i from 0 below n
-            for line = (nth lines i)
+            for line = (nth i dlines)
             when (search "(audio)" line)
               do (let ((name (%quoted line))
                        (alt (and (< (1+ i) n)
-                                 (search "Alternative name" (nth lines (1+ i)))
-                                 (%quoted (nth lines (1+ i))))))
+                                 (search "Alternative name" (nth (1+ i) dlines))
+                                 (%quoted (nth (1+ i) dlines)))))
                    (when name (push (list name alt) devices))))
       (setf devices (nreverse devices))
       (if devices
