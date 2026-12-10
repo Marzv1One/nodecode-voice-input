@@ -206,10 +206,16 @@ stays ready; sending is always an explicit /voice stop."
   "POST the WAV as an input_audio content part to the configured endpoint.
 Returns (values TEXT NIL) on success, (values NIL ERROR) on failure."
   (handler-case
-      (let* ((bytes (with-open-file (in path :element-type '(unsigned-byte 8))
-                      (let ((v (make-array (file-length in) :element-type '(unsigned-byte 8))))
-                        (read-sequence v in)
-                        v)))
+      (let* ((bytes (or (loop repeat 6
+                              for data = (ignore-errors
+                                           (with-open-file (in path :element-type '(unsigned-byte 8))
+                                             (let ((v (make-array (file-length in) :element-type '(unsigned-byte 8))))
+                                               (read-sequence v in)
+                                               v)))
+                              when data do (return data)
+                              do (sleep 0.4))
+                        (return-from %transcribe
+                          (values nil "could not read the take file (Windows file lock); /voice stop retries"))))
              (b64 (cl-base64:usb8-array-to-base64-string bytes))
              (payload (%json-object
                        "model" (%model)
