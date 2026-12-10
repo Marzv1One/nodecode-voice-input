@@ -268,8 +268,8 @@ Returns (values TEXT NIL) on success, (values NIL ERROR) on failure."
       (unless key
         (return-from %stop-and-send
           (format nil "No API key (~A). Set it in /settings under voice-input; the take is kept, /voice stop retries."
-                  source))))
-    (multiple-value-bind (text error) (%transcribe path key)
+                  source)))
+      (multiple-value-bind (text error) (%transcribe path key)
       (cond (error
              (format nil "Transcription failed: ~A~%The take is kept — /voice stop retries, /voice cancel discards."
                      error))
@@ -282,7 +282,7 @@ Returns (values TEXT NIL) on success, (values NIL ERROR) on failure."
                (values (format nil "Transcribed ~Ds of audio — appended to your prompt." seconds)
                        nil
                        (list (list :draft text :how :append)))
-               (values text nil nil)))))))
+               (values text nil nil))))))))
 
 (defun %cancel ()
   (bt:with-lock-held (*lock*)
