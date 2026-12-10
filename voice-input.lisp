@@ -410,3 +410,5 @@ api-key, model, device, instruction, max-seconds and timeout in /settings
 under voice-input. The api-key field accepts a literal key, an environment
 variable reference ($NAME, ${NAME}, or a bare NAME such as OPENROUTER_API_KEY),
 or blank to resolve OPENROUTER_API_KEY from the environment."))
+
+;;; end of voice-input
